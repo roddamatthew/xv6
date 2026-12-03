@@ -9,6 +9,8 @@ void clear_bss(void) {
 
 /* Kernel's main entry point */
 void kmain() {
+    clear_bss();
+    
     const char* s = "Here's my string!!!\n";
     const char* s1 = 0;
     kprintf("Hello world! and some more: %s, and another %s\n", s, s1);

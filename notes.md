@@ -27,4 +27,11 @@
 - Real platforms have a much more involved process:
     - They have there many initial stages of bootloaders that choose where the kernel is eventually loaded
     - The bootloader will supply the kernel with a device tree (ARM, RISC-V) or a ACPI/UEFI memory map (x86-64) that describes where key resources are in memory.
-- 
+
+### Traps
+- A trap is any event that makes the CPU stop what it's doing and jump to a handler.
+- We deal with two kinds:
+    - Exceptions, which are sychronous and caused by the currently executing instruction. This is something like an invalid instruction, invalid address, page fault or even a `ecall`/`syscall` (for RISC-V or x86-64 respectively).
+    - Interrupts, which are asynchronous and caused by something external, like a timer, another CPU or an external device.
+- To allow software to deal with a trap, the hardware will place relevant information into some registers and jump to a software-defined trap-handler address.
+
