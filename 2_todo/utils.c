@@ -80,3 +80,13 @@ void kprintf(const char* fmt, ...) {
 
     va_end(ap);
 }
+
+__attribute__((noreturn))
+void panic(const char* msg, const char* file, int line) {
+    kprintf("*** KERNEL PANIC %s (%s:%d) ***\n", msg, file, line);
+    
+    asm volatile("csrw mie, zero");
+    while(1) {
+        asm volatile("wfi");
+    }
+}

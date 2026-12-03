@@ -6,7 +6,11 @@ SECTIONS {
     .text   : { *(.text.init) *(.text) }
     .rodata : { *(.rodata*) }
     .data   : { *(.data*) }
-    .bss    : { *(.bss*) *(COMMON) }
+    .bss    : {
+        bss_start = .;
+        *(.bss*) *(COMMON)
+        bss_end = .;
+    }
     . = ALIGN(16);
     . += 16384;
     stack_top = .;
