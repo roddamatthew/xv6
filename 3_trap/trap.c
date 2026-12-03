@@ -21,6 +21,18 @@ static inline unsigned long read_csr_mtval() {
     return v;
 }
 
+static void pprint_trap_frame(struct trap_frame* tf) {
+    const char* regs[] = {
+        "zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2", "fp", "s1", "a0", "a1", "a2",
+        "a3", "a4", "a5", "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9",
+        "s10", "s11", "t3", "t4", "t5", "t6" 
+    };
+
+    for (int i = 0; i < ARRAY_SIZE(regs); i++) {
+        kprintf("x%d:\t%s\t= %p\n", i, regs[i], tf->regs[i]);
+    }
+}
+
 void trap_handler(struct trap_frame* tf) {
     unsigned long cause = read_csr_mcause();
     unsigned long mepc = read_csr_mepc();
@@ -41,10 +53,14 @@ void trap_handler(struct trap_frame* tf) {
             break;
         case 2:
             // TODO; add a crash dump?
+            pprint_trap_frame(tf);
+            kprintf("trap_handler got cause=%x mepc=%p mtval=%p\n", 
+                (int)code, (int)mepc, (int)mtval);
             PANIC("Illegal instruction!");
         default:
             kprintf("trap_handler got cause=%x mepc=%p mtval=%p\n", 
                 (int)code, (int)mepc, (int)mtval);
+            pprint_trap_frame(tf);
             PANIC("unimplemented exception handler!");
         }
     }

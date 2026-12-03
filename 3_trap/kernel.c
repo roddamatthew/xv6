@@ -13,7 +13,12 @@ void kmain() {
     clear_bss();
     install_mtvec();
 
-    asm volatile(".word 0"); // Illegal instruction!
+    // Make a system call
+    asm volatile("li a7, 42");
+    asm volatile("ecall");
+
+    // Try to execute an illegal instruction!
+    asm volatile(".word 0");
 
     while(1) {};
 }
