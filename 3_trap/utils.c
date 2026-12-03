@@ -13,6 +13,12 @@ static void puts(const char* s) {
 static void print_uint(unsigned long v, int base) {
     char buf[64];
     int i = 0;
+
+    if (!v) {
+        putc('0');
+        return;
+    }
+
     while(v) {
         buf[i++] = "0123456789abcdef"[v % base];
         v /= base;
