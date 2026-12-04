@@ -1,5 +1,5 @@
-#include "trap.h"
-#include "utils.h"
+#include "kernel/utils.h"
+#include "kernel/trap.h"
 
 extern void trap_entry(void);
 

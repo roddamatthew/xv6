@@ -19,16 +19,28 @@
 
 #define csr_write(csr, val)                         \
 ({                                                  \
-    unsigned long __v;                              \
-    asm volatile("csrw %0, " #csr : "=r"(__v));     \
-    __v;                                            \
+    unsigned long __v = (unsigned long)val;         \
+    asm volatile("csrw " #csr ", %0" :: "r"(__v));  \
 })
 
+#define csr_set(csr, val)                           \
+({                                                  \
+    unsigned long __v = (unsigned long)val;         \
+    asm volatile("csrs " #csr ", %0" :: "r"(__v));  \
+})
+
+#define csr_clear(csr, val)                         \
+({                                                  \
+    unsigned long __v = (unsigned long)val;         \
+    asm volatile("csrc " #csr ", %0" :: "r"(__v));  \
+})
 
 volatile unsigned long ticks;
 
 void timer_init() {
     CLINT_MTIMECMP = CLINT_MTIME + TICK_INTERVAL;
+    csr_set(mie, MIE_MTIE);
+    csr_set()
     asm volatile("csrs mie, %0" :: "r"(1 << 7));        // Enable timer interrupts
     asm volatile("csrs mstatus, %0" :: "r"(1 << 3));    // Enable global interrupts
 }

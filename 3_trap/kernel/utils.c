@@ -1,5 +1,5 @@
 #include <stdarg.h>
-#include "utils.h"
+#include "kernel/utils.h"
 
 static void putc(char c) {
     *(volatile unsigned char*)UART0 = c;

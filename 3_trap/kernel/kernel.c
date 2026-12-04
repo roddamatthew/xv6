@@ -1,5 +1,5 @@
-#include "utils.h"
-#include "trap.h"
+#include "kernel/utils.h"
+#include "kernel/trap.h"
 
 extern char bss_start[], bss_end[];
 
