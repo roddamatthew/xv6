@@ -14,4 +14,5 @@ SECTIONS {
     . = ALIGN(16);
     . += 16384;
     stack_top = .;
+    kernel_end = .;
 }

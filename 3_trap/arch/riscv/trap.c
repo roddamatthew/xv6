@@ -1,8 +1,10 @@
 #include "arch/riscv.h"
 #include "kernel/utils.h"
 #include "kernel/trap.h"
+#include "kernel/sched.h"
 
 extern void trap_entry(void);
+extern volatile unsigned long ticks;
 
 static void pprint_trap_frame(struct trap_frame* tf) {
     const char* regs[] = {
@@ -25,6 +27,11 @@ void trap_handler(struct trap_frame* tf) {
 
     if (is_interrupt) {
         switch (code){
+        case 7:
+            ticks++;
+            CLINT_MTIMECMP = CLINT_MTIME + TICK_INTERVAL;
+            kprintf("tick fired: %d\n", ticks);
+            break;
         default:
             PANIC("unimplemented interrupt handler!");
         }
