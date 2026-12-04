@@ -1,5 +1,7 @@
 #include "kernel/trap.h"
 #include "kernel/sched.h"
+#include "kernel/mm.h"
+#include "kernel/utils.h"
 
 extern char bss_start[], bss_end[];
 
@@ -13,11 +15,12 @@ void kmain() {
     clear_bss();
     install_mtvec();
     timer_init();
+    pmm_init();
 
     // Make a system call
     asm volatile("li a7, 42");
     asm volatile("ecall");
-
+    
     // Try to execute an illegal instruction!
     // asm volatile(".word 0");
 

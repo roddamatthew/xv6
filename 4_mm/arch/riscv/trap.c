@@ -2,6 +2,7 @@
 #include "kernel/utils.h"
 #include "kernel/trap.h"
 #include "kernel/sched.h"
+#include "kernel/mm.h"
 
 extern void trap_entry(void);
 extern volatile unsigned long ticks;
@@ -13,7 +14,7 @@ static void pprint_trap_frame(struct trap_frame* tf) {
         "s10", "s11", "t3", "t4", "t5", "t6" 
     };
 
-    for (int i = 0; i < ARRAY_SIZE(regs); i++) {
+    for (int i = 0; i < (int)ARRAY_SIZE(regs); i++) {
         kprintf("x%d:\t%s\t= %p\n", i, regs[i], tf->regs[i]);
     }
 }
@@ -39,10 +40,9 @@ void trap_handler(struct trap_frame* tf) {
         switch (code){
         case 11:
             kprintf("ecall: a7=%d\n", (int)tf->regs[17]);
-            asm volatile("csrw mepc, %0" :: "r"(mepc + 4)); // Advance mepc past the call
+            csr_write(mepc, mepc + 4);
             break;
         case 2:
-            // TODO; add a crash dump?
             pprint_trap_frame(tf);
             kprintf("trap_handler got cause=%x mepc=%p mtval=%p\n", 
                 (int)code, (int)mepc, (int)mtval);
@@ -60,5 +60,5 @@ void trap_handler(struct trap_frame* tf) {
 
 /* Set the machine trap vector to our handler */
 void install_mtvec() {
-    asm volatile("csrw mtvec, %0" :: "r"(trap_entry));
+    csr_write(mtvec, trap_entry);
 }
