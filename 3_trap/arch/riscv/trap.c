@@ -1,25 +1,8 @@
+#include "arch/riscv.h"
 #include "kernel/utils.h"
 #include "kernel/trap.h"
 
 extern void trap_entry(void);
-
-static inline unsigned long read_csr_mcause() {
-    unsigned long v;
-    asm volatile("csrr %0, mcause" : "=r"(v));
-    return v;
-}
-
-static inline unsigned long read_csr_mepc() {
-    unsigned long v;
-    asm volatile("csrr %0, mepc" : "=r"(v));
-    return v;
-}
-
-static inline unsigned long read_csr_mtval() {
-    unsigned long v;
-    asm volatile("csrr %0, mtval" : "=r"(v));
-    return v;
-}
 
 static void pprint_trap_frame(struct trap_frame* tf) {
     const char* regs[] = {
@@ -34,9 +17,9 @@ static void pprint_trap_frame(struct trap_frame* tf) {
 }
 
 void trap_handler(struct trap_frame* tf) {
-    unsigned long cause = read_csr_mcause();
-    unsigned long mepc = read_csr_mepc();
-    unsigned long mtval = read_csr_mtval();
+    unsigned long cause = csr_read(mcause);
+    unsigned long mepc = csr_read(mepc);
+    unsigned long mtval = csr_read(mtval);
     int is_interrupt = cause >> 63;
     unsigned long code = cause & ~(1UL << 63);
 

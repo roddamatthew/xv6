@@ -1,4 +1,5 @@
 #include <stdarg.h>
+#include "arch/riscv.h"
 #include "kernel/utils.h"
 
 static void putc(char c) {
@@ -90,7 +91,7 @@ __attribute__((noreturn))
 void panic(const char* msg, const char* file, int line) {
     kprintf("*** KERNEL PANIC %s (%s:%d) ***\n", msg, file, line);
     
-    asm volatile("csrw mie, zero");
+    csr_write(mie, 0);
     while(1) {
         asm volatile("wfi");
     }
